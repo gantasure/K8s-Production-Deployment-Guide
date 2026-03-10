@@ -1,104 +1,19 @@
-# Kubernetes-Zero-to-Hero
-Creating this repo with an intent to make Kubernetes easy for begineers. This is a work-in-progress repo.
+# AWS Kubernetes Infrastructure Setup
+**Project by: Suresh Ganta**
 
-## Kubernetes Installation Using KOPS on EC2
+This project demonstrates how to set up a production-ready Kubernetes cluster on AWS EC2 using KOPS.
 
-### Create an EC2 instance or use your personal laptop.
+## 1. Prerequisites
+*   AWS Account with IAM User permissions
+*   Ubuntu 24.04 Instance
+*   Tools: Python3, AWS CLI, kubectl, and KOPS
 
-Dependencies required 
+## 2. Infrastructure Setup
+(మీరు పైన పంపిన కమాండ్స్ అన్నీ ఇక్కడ అలాగే ఉంచండి...)
 
-1. Python3
-2. AWS CLI
-3. kubectl
+## 3. Cluster Installation Commands
+Change the bucket name to your unique name:
+`aws s3api create-bucket --bucket kops-suresh-storage --region us-east-1`
 
-###  Install dependencies
-
-
-Add the new Kubernetes repository:
-```
-sudo apt-get update
-sudo apt-get install -y ca-certificates curl apt-transport-https
-
-```
-
-```
-curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.28/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
-
-```
-
-```
-echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.28/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
-```
-
-```
-sudo apt-get update
-sudo apt-get install -y kubectl
-
-```
-
-Install AWS CLI (Ubuntu 24.04 compatible):
-
-```
-sudo snap install aws-cli --classic
-```
-```
-export PATH="$PATH:/home/ubuntu/.local/bin/"
-```
-
-### Install KOPS (our hero for today)
-
-```
-curl -LO https://github.com/kubernetes/kops/releases/download/$(curl -s https://api.github.com/repos/kubernetes/kops/releases/latest | grep tag_name | cut -d '"' -f 4)/kops-linux-amd64
-
-chmod +x kops-linux-amd64
-
-sudo mv kops-linux-amd64 /usr/local/bin/kops
-```
-
-### Provide the below permissions to your IAM user. If you are using the admin user, the below permissions are available by default
-
-1. AmazonEC2FullAccess
-2. AmazonS3FullAccess
-3. IAMFullAccess
-4. AmazonVPCFullAccess
-
-### Set up AWS CLI configuration on your EC2 Instance or Laptop.
-
-Run `aws configure`
-
-## Kubernetes Cluster Installation 
-
-Please follow the steps carefully and read each command before executing.
-
-### Create S3 bucket for storing the KOPS objects.
-
-```
-aws s3api create-bucket --bucket kops-abhi-storage --region us-east-1
-```
-
-### Create the cluster 
-
-```
-kops create cluster --name=demok8scluster.k8s.local --state=s3://kops-abhi-storage --zones=us-east-1a --node-count=1 --node-size=t2.micro --master-size=t2.micro  --master-volume-size=8 --node-volume-size=8
-```
-
-### Important: Edit the configuration as there are multiple resources created which won't fall into the free tier.
-
-```
-kops edit cluster myfirstcluster.k8s.local
-```
-
-Step 12: Build the cluster
-
-```
-kops update cluster demok8scluster.k8s.local --yes --state=s3://kops-abhi-storage
-```
-
-This will take a few minutes to create............
-
-After a few mins, run the below command to verify the cluster installation.
-
-```
-kops validate cluster demok8scluster.k8s.local
-```
-
+Update the cluster state:
+`kops update cluster sureshk8s.cluster.local --yes --state=s3://kops-suresh-storage`
